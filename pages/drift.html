@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- Ich setze Deutsch als Ausgangssprache für die Seite. -->
+<html lang="de">
+<!-- Ich lade hier Seitentitel, Einstellungen, Design und Skripte. -->
+<head>
+  <!-- Ich verwende UTF-8, damit Umlaute und Symbole korrekt erscheinen. -->
+  <meta charset="utf-8">
+  <!-- Ich richte die Seitenbreite an der Breite des Geräts aus. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Ich lege die Ausgangsfarbe der Browserleiste fest. -->
+  <meta name="theme-color" content="#fff">
+  <!-- Ich setze den Titel für den Browser-Tab. -->
+  <title>Drift · brainly</title>
+  <!-- Ich zeige kein eigenes Tab-Symbol. Das leere Symbol verhindert, dass der Browser vergeblich nach favicon.ico sucht. -->
+  <link rel="icon" href="data:,">
+
+  <!-- Ich übernehme Sprache und Farbschema vor dem ersten Rendern. -->
+  <script>
+    // Ich stelle Farbschema und Sprache vor dem ersten Zeichnen wieder her.
+    // Zuerst gilt die Systemeinstellung, dann der Browserspeicher. Ist der Speicher blockiert, kommen beide Werte über die Adresse mit.
+    (() => {
+      const root = document.documentElement
+      const params = new URLSearchParams(location.search)
+      root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      root.lang = 'de'
+      try {
+        root.lang = localStorage.getItem('sudoku-language') === 'en' ? 'en' : 'de'
+        root.dataset.theme = localStorage.getItem('sudoku-theme') || root.dataset.theme
+      } catch {
+        // Wenn der Browser den Speicher blockiert, nehme ich die Werte aus der Adresse oder die Vorgaben.
+      }
+      if (['light', 'dark'].includes(params.get('theme'))) root.dataset.theme = params.get('theme')
+      if (['de', 'en'].includes(params.get('lang'))) root.lang = params.get('lang')
+    })()
+  </script>
+
+  <!-- Ich lade das gemeinsame Design und lasse die Skripte mit defer nach dem Einlesen des HTML laufen. -->
+  <link rel="stylesheet" href="../styles/style.css?v=289">
+  <!-- Ich lade die deutschen und englischen Texte für Beschriftungen und Meldungen. -->
+  <script src="../scripts/text.js?v=47" defer></script>
+  <!-- Ich erzeuge Navigation, Kopfzeile und Footer aus der gemeinsamen Vorlage. -->
+  <script src="../scripts/site-shell.js?v=63" defer></script>
+  <!-- Ich mache die Kopfzeile zu Glas, das den Inhalt darunter biegt. -->
+  <script src="../scripts/glass.js?v=8" defer></script>
+  <!-- Ich male die kleinen Pluszeichen in den Hintergrund, die vor der Maus fliehen. -->
+  <script src="../scripts/plus-field.js?v=4" defer></script>
+  <!-- Ich verbinde die Schalter für Sprache und Farbschema mit der Seite. -->
+  <script src="../scripts/navigation.js?v=7" defer></script>
+  <!-- Ich lade das Levelsystem und die Charakteranzeige vor dem Spielskript. -->
+  <script src="../scripts/levels.js?v=22" defer></script>
+  <!-- Ich lade den kurzen Glückwunsch nach Rätseln und Spielrunden. -->
+  <script src="../scripts/characters.js?v=20" defer></script>
+  <!-- Ich lade Sternsteuerung, Wolken und Kollisionserkennung für Drift. -->
+  <script src="../scripts/drift.js?v=8" defer></script>
+</head>
+<!-- Ich beginne hier mit dem sichtbaren Seiteninhalt. -->
+<body data-game="drift">
+  <!-- Ich halte den Hauptinhalt von Navigation und Footer getrennt. -->
+  <main class="drift-main">
+    <!-- Ich lasse den Seitenhintergrund durch die transparente Spielfläche sichtbar. -->
+    <canvas id="drift-field" tabindex="0" aria-label="Drift"></canvas>
+    <!-- Ich lasse die aktualisierte Meldung von Screenreadern vorlesen. -->
+    <p id="drift-status" class="sr-only" role="status"></p>
+
+  </main>
+</body>
+</html>

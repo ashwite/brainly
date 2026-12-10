@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- Ich setze Deutsch als Ausgangssprache für die Seite. -->
+<html lang="de">
+<!-- Ich definiere im Kopfbereich den Tab-Titel und lade das Design und die Skripte für diese Seite. -->
+<head>
+  <!-- Ich verwende UTF-8, damit Umlaute und Symbole korrekt erscheinen. -->
+  <meta charset="utf-8">
+  <!-- Ich richte die Seitenbreite an der Breite des Geräts aus. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Ich hinterlege eine kurze Beschreibung für die Seitenvorschau. -->
+  <meta name="description" content="Ändere pro Zug einen Buchstaben und erreiche das Zielwort.">
+  <!-- Ich setze den Titel für den Browser-Tab. -->
+  <title>Wodoku · brainly</title>
+  <!-- Ich zeige kein eigenes Tab-Symbol. Das leere Symbol verhindert, dass der Browser vergeblich nach favicon.ico sucht. -->
+  <link rel="icon" href="data:,">
+  <!-- Ich übernehme die gespeicherte Sprache und das Farbschema vor dem ersten Rendern. -->
+  <meta name="theme-color" content="#fff">
+  <!-- Ich stelle das gespeicherte Farbschema und die Sprache vor dem Rendern wieder her. -->
+  <script>
+    // Ich stelle Farbschema und Sprache vor dem ersten Zeichnen wieder her.
+    // Zuerst gilt die Systemeinstellung, dann der Browserspeicher. Ist der Speicher blockiert, kommen beide Werte über die Adresse mit.
+    (() => {
+      const root = document.documentElement
+      const params = new URLSearchParams(location.search)
+      root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      root.lang = 'de'
+      try {
+        root.lang = localStorage.getItem('sudoku-language') === 'en' ? 'en' : 'de'
+        root.dataset.theme = localStorage.getItem('sudoku-theme') || root.dataset.theme
+      } catch {
+        // Wenn der Browser den Speicher blockiert, nehme ich die Werte aus der Adresse oder die Vorgaben.
+      }
+      if (['light', 'dark'].includes(params.get('theme'))) root.dataset.theme = params.get('theme')
+      if (['de', 'en'].includes(params.get('lang'))) root.lang = params.get('lang')
+    })()
+  </script>
+  <!-- Im Stylesheet sammle ich gemeinsame Regeln und ergänze für jedes Spiel eigene Regeln. -->
+  <link rel="stylesheet" href="../styles/style.css?v=289">
+  <!-- Ich lade Übersetzungen und gemeinsame Bedienelemente zuerst. defer wartet, bis die Seite eingelesen ist. -->
+  <script src="../scripts/text.js?v=47" defer></script>
+  <!-- Ich erzeuge Navigation, Kopfzeile und Footer aus der gemeinsamen Vorlage. -->
+  <script src="../scripts/site-shell.js?v=63" defer></script>
+  <!-- Ich mache die Kopfzeile zu Glas, das den Inhalt darunter biegt. -->
+  <script src="../scripts/glass.js?v=8" defer></script>
+  <!-- Ich male die kleinen Pluszeichen in den Hintergrund, die vor der Maus fliehen. -->
+  <script src="../scripts/plus-field.js?v=4" defer></script>
+  <!-- Ich verbinde die Schalter für Sprache und Farbschema mit der Seite. -->
+  <script src="../scripts/navigation.js?v=7" defer></script>
+  <!-- Ich lade die Wortlisten und prüfe die Züge von Wodoku. -->
+  <script src="../scripts/wodoku.js?v=12" defer></script>
+  <!-- Ich lade den kurzen Glückwunsch nach Rätseln und Spielrunden. -->
+  <script src="../scripts/characters.js?v=20" defer></script>
+  <!-- Ich lade die gemeinsamen XP und den Fortschritt für die Level-Anzeige. -->
+  <script src="../scripts/levels.js?v=22" defer></script>
+  <!-- Ich initialisiere das ausgewählte Rätsel. -->
+  <script src="../scripts/app.js?v=19" defer></script>
+  <!-- Ich binde das lokale Speichern und den Spielstand-Code ein. -->
+  <script src="../scripts/save.js?v=1" defer></script>
+</head>
+<!-- Ich beginne hier mit dem sichtbaren Seiteninhalt. -->
+<body class="word-ladder" data-game="wodoku">
+
+  <!-- Ich zeige bei Wodoku das Startwort, das Zielwort und die bisher geprüften gültigen Wörter. -->
+  <main>
+    <!-- Ich gruppiere hier einen eigenen Abschnitt des Seiteninhalts. -->
+    <section class="ladder-game" data-label="ladderName" aria-label="Wodoku">
+      <!-- Ich zeige den Fortschritt an, z. B. "5 von 8". -->
+      <p id="puzzle-progress"></p>
+      <!-- Ich stelle hier Beschriftungen und die zugehörigen Werte nebeneinander. -->
+      <dl class="ladder-words">
+        <!-- Ich setze hier das Startwort des aktuellen Rätsels ein. -->
+        <div><dt data-text="ladderStart">Startwort</dt><dd id="ladder-start"></dd></div>
+        <!-- Ich setze hier das Zielwort des aktuellen Rätsels ein. -->
+        <div><dt data-text="ladderTarget">Zielwort</dt><dd id="ladder-target"></dd></div>
+      </dl>
+      <!-- Ich verwende eine geordnete Liste, damit der Weg vom Startwort Schritt für Schritt lesbar ist. -->
+      <ol id="ladder-path" data-label="ladderPath"></ol>
+      <!-- Ich fasse Eingaben und Aktionen für die Prüfung zusammen. -->
+      <form id="ladder-form">
+        <!-- Ich verknüpfe die Beschriftung mit dem passenden Eingabefeld. -->
+        <label for="ladder-input" data-text="ladderNext">Nächstes Wort</label>
+        <!-- Ich gruppiere Eingabe, Prüfen und Zurücksetzen in einem gemeinsamen Rahmen. -->
+        <div class="ladder-entry">
+          <!-- Ich biete hier ein Feld für die entsprechende Eingabe an. -->
+          <input id="ladder-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="characters" required>
+          <!-- Ich prüfe oder sende die Formulareingaben beim Auslösen dieses Buttons. -->
+          <button id="ladder-submit" type="submit" data-label="ladderCheck" aria-label="Wort prüfen">
+            <!-- Ich zeichne das Symbol als Vektorgrafik im Button. -->
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m5 12 4 4L19 6"/>
+            </svg>
+          </button>
+          <!-- Ich verwende diesen Button für das Zurücksetzen der Runde oder Eingaben. -->
+          <button id="ladder-reset" type="reset" data-label="reset" aria-label="Zurücksetzen">
+            <!-- Ich zeichne das Symbol als Vektorgrafik im Button. -->
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 11a8 8 0 1 1 2.34 6.66M4 5v6h6"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+      <!-- Ich lasse die aktualisierte Meldung von Screenreadern vorlesen. -->
+      <p id="ladder-status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

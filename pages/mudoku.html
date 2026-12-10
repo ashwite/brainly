@@ -1,0 +1,136 @@
+<!doctype html>
+<!-- Ich setze Deutsch als Ausgangssprache für die Seite. -->
+<html lang="de">
+<!-- Ich definiere im Kopfbereich den Tab-Titel und lade das Design und die Skripte für diese Seite. -->
+<head>
+  <!-- Ich verwende UTF-8, damit Umlaute und Symbole korrekt erscheinen. -->
+  <meta charset="utf-8">
+  <!-- Ich richte die Seitenbreite an der Breite des Geräts aus. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Ich hinterlege eine kurze Beschreibung für die Seitenvorschau. -->
+  <meta name="description" content="Ordne vier Verdächtige ihren Räumen zu und löse den Fall.">
+  <!-- Ich setze den Titel für den Browser-Tab. -->
+  <title>Mudoku · Der letzte Termin</title>
+  <!-- Ich zeige kein eigenes Tab-Symbol. Das leere Symbol verhindert, dass der Browser vergeblich nach favicon.ico sucht. -->
+  <link rel="icon" href="data:,">
+  <!-- Ich übernehme die gespeicherte Sprache und das Farbschema vor dem ersten Rendern. -->
+  <meta name="theme-color" content="#fff">
+  <!-- Ich stelle das gespeicherte Farbschema und die Sprache vor dem Rendern wieder her. -->
+  <script>
+    // Ich stelle Farbschema und Sprache vor dem ersten Zeichnen wieder her.
+    // Zuerst gilt die Systemeinstellung, dann der Browserspeicher. Ist der Speicher blockiert, kommen beide Werte über die Adresse mit.
+    (() => {
+      const root = document.documentElement
+      const params = new URLSearchParams(location.search)
+      root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      root.lang = 'de'
+      try {
+        root.lang = localStorage.getItem('sudoku-language') === 'en' ? 'en' : 'de'
+        root.dataset.theme = localStorage.getItem('sudoku-theme') || root.dataset.theme
+      } catch {
+        // Wenn der Browser den Speicher blockiert, nehme ich die Werte aus der Adresse oder die Vorgaben.
+      }
+      if (['light', 'dark'].includes(params.get('theme'))) root.dataset.theme = params.get('theme')
+      if (['de', 'en'].includes(params.get('lang'))) root.lang = params.get('lang')
+    })()
+  </script>
+  <!-- Im Stylesheet sammle ich gemeinsame Regeln und ergänze für jedes Spiel eigene Regeln. -->
+  <link rel="stylesheet" href="../styles/style.css?v=289">
+  <!-- Ich lade Übersetzungen und gemeinsame Bedienelemente zuerst. defer wartet, bis die Seite eingelesen ist. -->
+  <script src="../scripts/text.js?v=47" defer></script>
+  <!-- Ich erzeuge Navigation, Kopfzeile und Footer aus der gemeinsamen Vorlage. -->
+  <script src="../scripts/site-shell.js?v=63" defer></script>
+  <!-- Ich mache die Kopfzeile zu Glas, das den Inhalt darunter biegt. -->
+  <script src="../scripts/glass.js?v=8" defer></script>
+  <!-- Ich male die kleinen Pluszeichen in den Hintergrund, die vor der Maus fliehen. -->
+  <script src="../scripts/plus-field.js?v=4" defer></script>
+  <!-- Ich verbinde die Schalter für Sprache und Farbschema mit der Seite. -->
+  <script src="../scripts/navigation.js?v=7" defer></script>
+  <!-- Ich stelle die Fallakten und Lösungen für Mudoku bereit. -->
+  <script src="../scripts/cases.js?v=0.8" defer></script>
+  <!-- Ich lade den kurzen Glückwunsch nach Rätseln und Spielrunden. -->
+  <script src="../scripts/characters.js?v=20" defer></script>
+  <!-- Ich lade die gemeinsamen XP und den Fortschritt für die Level-Anzeige. -->
+  <script src="../scripts/levels.js?v=22" defer></script>
+  <!-- Ich initialisiere das ausgewählte Rätsel. -->
+  <script src="../scripts/app.js?v=19" defer></script>
+  <!-- Ich binde das lokale Speichern und den Spielstand-Code ein. -->
+  <script src="../scripts/save.js?v=1" defer></script>
+</head>
+<!-- Ich beginne hier mit dem sichtbaren Seiteninhalt. -->
+<body class="mudoku" data-game="mudoku">
+
+  <!-- Hier baue ich die Spielfläche für Mudoku auf. -->
+  <main>
+    <!-- Ich stelle die Fallakte über den Flurplan. -->
+    <div class="case-layout">
+      <!-- Ich gruppiere hier einen eigenen Abschnitt des Seiteninhalts. -->
+      <section class="panel" aria-labelledby="clue-title">
+        <!-- Ich kennzeichne mit dieser Überschrift den Beginn des zugehörigen Abschnitts. -->
+        <h2 id="clue-title" data-text="clues">Fallakte</h2>
+        <!-- Ich zeige den Fortschritt an, z. B. "5 von 8". -->
+        <p id="puzzle-progress"></p>
+        <!-- Ich fülle diesen Absatz mit dem Einstieg in den geladenen Fall. -->
+        <p id="case-intro"></p>
+        <!-- Ich lasse diesen Text über den hinterlegten Übersetzungsschlüssel an die Seitensprache anpassen. -->
+        <p data-text="rules">Die vier Verdächtigen waren zur Tatzeit in vier verschiedenen Räumen. Nur die Person am Tatort war beim Opfer.</p>
+        <!-- Ich lasse diesen Text über den hinterlegten Übersetzungsschlüssel an die Seitensprache anpassen. -->
+        <p id="lie-rule" data-text="lieRule" hidden>Genau eine der Aussagen ist falsch.</p>
+        <!-- Ich füge hier die Hinweise des aktuellen Falls in Reihenfolge ein. -->
+        <ol id="clues"></ol>
+      </section>
+
+      <!-- Ich befülle die anklickbaren Raumquadrate in app.js und aktiviere bei Bedarf die Auswahl einer falschen Aussage. -->
+      <!-- Ich fasse Eingaben und Aktionen für die Prüfung zusammen. -->
+      <form class="panel" id="case-form">
+        <!-- Ich kennzeichne mit dieser Überschrift den Beginn des zugehörigen Abschnitts. -->
+        <h2 data-text="rooms">Flurplan</h2>
+        <!-- Ich erzeuge aus dieser Liste die vier Raumfelder im Flurplan. -->
+        <ol id="rooms" role="list"></ol>
+
+        <!-- Ich verknüpfe die Beschriftung mit dem passenden Eingabefeld. -->
+        <label for="suspect" data-text="accusation">Wer hat die Tat begangen?</label>
+        <!-- Ich lasse die Person auswählen, die dem Tatort zugeordnet wurde. -->
+        <select id="suspect" required></select>
+
+        <div id="lie-field" hidden>
+          <!-- Ich verknüpfe die Beschriftung mit dem passenden Eingabefeld. -->
+          <label for="false-clue" data-text="falseClue">Welche Aussage ist falsch?</label>
+          <!-- Ich lasse in passenden Fällen die Nummer der falschen Aussage auswählen. -->
+          <select id="false-clue" disabled></select>
+        </div>
+        <!-- Ich zeige Fehlerzahl, Prüfen und Zurücksetzen nebeneinander. Screenreader erhalten die Button-Namen. -->
+        <div class="actions">
+          <!-- Ich melde die Anzahl der aktuell falschen Zuordnungen. -->
+          <p id="field-errors" role="status"></p>
+          <!-- Ich prüfe oder sende die Formulareingaben beim Auslösen dieses Buttons. -->
+          <button type="submit" data-label="solve" aria-label="Fall lösen">
+            <!-- Ich zeichne das Symbol als Vektorgrafik im Button. -->
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m5 12 4 4L19 6"/>
+            </svg>
+          </button>
+          <!-- Ich verwende diesen Button für das Zurücksetzen der Runde oder Eingaben. -->
+          <button type="reset" data-label="reset" aria-label="Zurücksetzen">
+            <!-- Ich zeichne das Symbol als Vektorgrafik im Button. -->
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 11a8 8 0 1 1 2.34 6.66M4 5v6h6"/>
+            </svg>
+          </button>
+        </div>
+        <!-- Ich zeige hier die Rückmeldung zur geprüften Antwort an. -->
+        <p id="feedback" role="status"></p>
+      </form>
+    </div>
+
+    <!-- Ich zeige die Auflösung, sobald alle Antworten richtig sind. -->
+    <section id="solution" class="panel solution" aria-labelledby="solution-title" hidden>
+      <!-- Ich kennzeichne mit dieser Überschrift den Beginn des zugehörigen Abschnitts. -->
+      <h2 id="solution-title" data-text="solution">Auflösung</h2>
+      <p id="solution-text"></p>
+    </section>
+  </main>
+</body>
+</html>

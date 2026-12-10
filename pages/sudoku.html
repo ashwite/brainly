@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- Ich setze Deutsch als Ausgangssprache für die Seite. -->
+<html lang="de">
+<!-- Ich definiere im Kopfbereich den Tab-Titel und lade das Design und die Skripte für diese Seite. -->
+<head>
+  <!-- Ich verwende UTF-8, damit Umlaute und Symbole korrekt erscheinen. -->
+  <meta charset="UTF-8">
+  <!-- Ich richte die Seitenbreite an der Breite des Geräts aus. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Ich lege die Ausgangsfarbe der Browserleiste fest. -->
+  <meta name="theme-color" content="#fff">
+  <!-- Ich hinterlege eine kurze Beschreibung für die Seitenvorschau. -->
+  <meta name="description" content="Sudoku mit automatischer Schwierigkeit und automatischem Spielstand.">
+  <!-- Ich zeige kein eigenes Tab-Symbol. Das leere Symbol verhindert, dass der Browser vergeblich nach favicon.ico sucht. -->
+  <link rel="icon" href="data:,">
+  <!-- Ich setze den Titel für den Browser-Tab. -->
+  <title>Sudoku · brainly</title>
+
+  <!-- Ich übernehme die gespeicherte Sprache und das Farbschema vor dem ersten Rendern. -->
+  <script>
+    // Ich stelle Farbschema und Sprache vor dem ersten Zeichnen wieder her.
+    // Zuerst gilt die Systemeinstellung, dann der Browserspeicher. Ist der Speicher blockiert, kommen beide Werte über die Adresse mit.
+    (() => {
+      const root = document.documentElement
+      const params = new URLSearchParams(location.search)
+      root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      root.lang = 'de'
+      try {
+        root.lang = localStorage.getItem('sudoku-language') === 'en' ? 'en' : 'de'
+        root.dataset.theme = localStorage.getItem('sudoku-theme') || root.dataset.theme
+      } catch {
+        // Wenn der Browser den Speicher blockiert, nehme ich die Werte aus der Adresse oder die Vorgaben.
+      }
+      if (['light', 'dark'].includes(params.get('theme'))) root.dataset.theme = params.get('theme')
+      if (['de', 'en'].includes(params.get('lang'))) root.lang = params.get('lang')
+    })()
+  </script>
+  <!-- Im Stylesheet sammle ich gemeinsame Regeln und ergänze für jedes Spiel eigene Regeln. -->
+  <link rel="stylesheet" href="../styles/style.css?v=289">
+  <!-- Ich lade zuerst die Spiellogik und dann das Speichern. defer wartet mit der Ausführung, bis das HTML eingelesen ist. -->
+  <!-- Ich lade Übersetzungen und gemeinsame Bedienelemente zuerst. defer wartet, bis die Seite eingelesen ist. -->
+  <script src="../scripts/text.js?v=47" defer></script>
+  <!-- Ich erzeuge Navigation, Kopfzeile und Footer aus der gemeinsamen Vorlage. -->
+  <script src="../scripts/site-shell.js?v=63" defer></script>
+  <!-- Ich mache die Kopfzeile zu Glas, das den Inhalt darunter biegt. -->
+  <script src="../scripts/glass.js?v=8" defer></script>
+  <!-- Ich male die kleinen Pluszeichen in den Hintergrund, die vor der Maus fliehen. -->
+  <script src="../scripts/plus-field.js?v=4" defer></script>
+  <!-- Ich verbinde die Schalter für Sprache und Farbschema mit der Seite. -->
+  <script src="../scripts/navigation.js?v=7" defer></script>
+  <!-- Ich lade den kurzen Glückwunsch nach Rätseln und Spielrunden. -->
+  <script src="../scripts/characters.js?v=20" defer></script>
+  <!-- Ich lade die gemeinsamen XP und den Fortschritt für die Level-Anzeige. -->
+  <script src="../scripts/levels.js?v=22" defer></script>
+  <!-- Ich initialisiere das ausgewählte Rätsel. -->
+  <script src="../scripts/app.js?v=19" defer></script>
+  <!-- Ich binde das lokale Speichern und den Spielstand-Code ein. -->
+  <script src="../scripts/save.js?v=1" defer></script>
+</head>
+<!-- Ich gebe mit data-game an, welche Spiellogik app.js starten soll. -->
+<body data-game="sudoku">
+
+  <!-- Hier baue ich die Spielfläche für Sudoku auf. -->
+  <main>
+    <!-- Ich gruppiere hier einen eigenen Abschnitt des Seiteninhalts. -->
+    <section class="game" data-label="game" aria-label="Sudoku-Spiel">
+      <!-- Ich zeige den Fortschritt an, z. B. "5 von 8". -->
+      <!-- Direkt neben dem Titel steht die kleine Glühbirne für einen Hinweis. -->
+      <div class="game-title">
+        <p id="puzzle-progress"></p>
+        <button id="hint-button" type="button" data-label="hint" aria-label="Hinweis">
+          <!-- Ich zeichne das Symbol als Vektorgrafik im Button. -->
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M9 18h6m-5 3h4m-5-6c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7z"/>
+          </svg>
+        </button>
+      </div>
+      <!-- Mit JavaScript ergänze ich hier die 81 Felder und die neun Zahlentasten. -->
+      <div class="board-wrap">
+        <!-- Ich fülle das Sudoku-Raster per JavaScript mit 81 auswählbaren Feldern. -->
+        <div id="board" role="group" data-label="board" aria-label="Sudoku-Raster"></div>
+      </div>
+      <div class="number-row">
+        <!-- Ich gruppiere die Zahlentasten für Sudoku. -->
+        <div id="numbers" data-label="numbers" aria-label="Zahlen eingeben"></div>
+      </div>
+      <!-- Ich lasse die aktualisierte Meldung von Screenreadern vorlesen. -->
+      <p id="hint-message" role="status"></p>
+      <!-- Ich stelle die Meldungen für Screenreader bereit und blende sie optisch aus. -->
+      <p id="message" class="sr-only" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+</body>
+</html>

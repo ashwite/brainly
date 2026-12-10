@@ -1,0 +1,100 @@
+<!doctype html>
+<!-- Ich setze Deutsch als Ausgangssprache für die Seite. -->
+<html lang="de">
+<!-- Ich definiere im Kopfbereich den Tab-Titel und lade das Design und die Skripte für diese Seite. -->
+<head>
+  <!-- Ich verwende UTF-8, damit Umlaute und Symbole korrekt erscheinen. -->
+  <meta charset="UTF-8">
+  <!-- Ich richte die Seitenbreite an der Breite des Geräts aus. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Ich lege die Ausgangsfarbe der Browserleiste fest. -->
+  <meta name="theme-color" content="#fff">
+  <!-- Ich zeige kein eigenes Tab-Symbol. Das leere Symbol verhindert, dass der Browser vergeblich nach favicon.ico sucht. -->
+  <link rel="icon" href="data:,">
+  <!-- Ich setze den Titel für den Browser-Tab. -->
+  <title>Datenschutz · brainly</title>
+  <!-- Ich übernehme die gespeicherte Sprache und das Farbschema vor dem ersten Rendern. -->
+  <script>
+    // Ich stelle Farbschema und Sprache vor dem ersten Zeichnen wieder her.
+    // Zuerst gilt die Systemeinstellung, dann der Browserspeicher. Ist der Speicher blockiert, kommen beide Werte über die Adresse mit.
+    (() => {
+      const root = document.documentElement
+      const params = new URLSearchParams(location.search)
+      root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      root.lang = 'de'
+      try {
+        root.lang = localStorage.getItem('sudoku-language') === 'en' ? 'en' : 'de'
+        root.dataset.theme = localStorage.getItem('sudoku-theme') || root.dataset.theme
+      } catch {
+        // Wenn der Browser den Speicher blockiert, nehme ich die Werte aus der Adresse oder die Vorgaben.
+      }
+      if (['light', 'dark'].includes(params.get('theme'))) root.dataset.theme = params.get('theme')
+      if (['de', 'en'].includes(params.get('lang'))) root.lang = params.get('lang')
+      if (root.lang === 'en') document.title = 'Privacy · brainly'
+    })()
+  </script>
+  <!-- Ich lade das gemeinsame Design mit einer Versionsnummer für den Browsercache. -->
+  <link rel="stylesheet" href="../styles/style.css?v=289">
+  <!-- Ich lade Übersetzungen und gemeinsame Bedienelemente zuerst. defer wartet, bis die Seite eingelesen ist. -->
+  <script src="../scripts/text.js?v=47" defer></script>
+  <!-- Ich erzeuge Navigation, Kopfzeile und Footer aus der gemeinsamen Vorlage. -->
+  <script src="../scripts/site-shell.js?v=63" defer></script>
+  <!-- Ich mache die Kopfzeile zu Glas, das den Inhalt darunter biegt. -->
+  <script src="../scripts/glass.js?v=8" defer></script>
+  <!-- Ich male die kleinen Pluszeichen in den Hintergrund, die vor der Maus fliehen. -->
+  <script src="../scripts/plus-field.js?v=4" defer></script>
+  <!-- Ich verbinde die Schalter für Sprache und Farbschema mit der Seite. -->
+  <script src="../scripts/navigation.js?v=7" defer></script>
+  <!-- Ich lade die gemeinsamen XP und den Fortschritt für die Level-Anzeige. -->
+  <script src="../scripts/levels.js?v=22" defer></script>
+  <!-- Ich lade den kurzen Glückwunsch nach Rätseln und Spielrunden. -->
+  <script src="../scripts/characters.js?v=20" defer></script>
+  <!-- Ich binde das lokale Speichern und den Spielstand-Code ein. -->
+  <script src="../scripts/save.js?v=1" defer></script>
+</head>
+<!-- Ich beginne hier mit dem sichtbaren Seiteninhalt. -->
+<body>
+  <!-- Hier beginnt der eigentliche Inhalt. Ich verwende dieselbe Grundgestaltung wie beim Spiel. -->
+  <!-- Ich hinterlege den Datenschutztext in beiden Sprachen. CSS zeigt die passende Fassung an. -->
+  <main class="legal-page">
+    <!-- Ich zeige diesen Teil, wenn Deutsch ausgewählt ist. -->
+    <div class="help-de" lang="de">
+      <h1>Datenschutz</h1>
+      <h2>1. Verantwortliche</h2>
+      <p>Hannah Elise Bäuerle, Hohenheimer Straße 56A, 70184 Stuttgart, Deutschland<br>E-Mail: <a href="mailto:awite@mail.de">awite@mail.de</a></p>
+      <h2>2. Hosting bei GitHub Pages</h2>
+      <p>brainly wird über GitHub Pages bereitgestellt, einen Dienst der GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Beim Aufruf der Seiten verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse, Datum und Uhrzeit sowie die aufgerufene Adresse, um die Seiten auszuliefern und vor Missbrauch zu schützen. Rechtsgrundlage ist mein berechtigtes Interesse an einer sicheren Bereitstellung (Art. 6 Abs. 1 lit. f DSGVO). Dabei können Daten in die USA übertragen werden. Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
+      <h2>3. Speicherung im Browser</h2>
+      <p>brainly speichert deinen Fortschritt nur in deinem Browser (localStorage): die Spielstände von Sudoku, Mudoku und Wodoku, deine XP sowie deine Einstellungen für Sprache und Hell-Dunkel-Modus. Diese Daten verlassen dein Gerät nicht und werden nicht an mich oder Dritte übertragen. Die Speicherung ist für die von dir gewünschte Funktion erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit löschen, indem du die Websitedaten für ashwite.github.io in deinem Browser entfernst.</p>
+      <h2>4. Spielstand-Code</h2>
+      <p>Mit „Spielstand kopieren“ erzeugt brainly aus diesen Daten einen Text und legt ihn in deine Zwischenablage. Mit „Spielstand laden“ fügst du ihn auf einem anderen Gerät wieder ein. Der Code wird nur auf deinem Gerät erzeugt und gelesen. Es gibt keine Konten und keinen Server, auf dem Spielstände gespeichert werden. Wohin du den Code kopierst, entscheidest du selbst.</p>
+      <h2>5. Keine Cookies, kein Tracking, keine externen Inhalte</h2>
+      <p>brainly setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und lädt keine Inhalte von anderen Servern. Die Schrift DM Sans liegt direkt bei der Website.</p>
+      <h2>6. Kontakt per E-Mail</h2>
+      <p>Wenn du mir eine E-Mail schreibst, verarbeite ich deine Adresse und deine Nachricht nur, um dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO), und lösche sie, wenn sie dafür nicht mehr nötig sind.</p>
+      <h2>7. Deine Rechte</h2>
+      <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO). Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel beim Landesbeauftragten für den Datenschutz und die Informationsfreiheit Baden-Württemberg.</p>
+      <p>Stand: Dezember 2026</p>
+    </div>
+    <!-- Ich zeige diesen Teil, wenn Englisch ausgewählt ist. -->
+    <div class="help-en" lang="en">
+      <h1>Privacy</h1>
+      <h2>1. Controller</h2>
+      <p>Hannah Elise Bäuerle, Hohenheimer Straße 56A, 70184 Stuttgart, Germany<br>Email: <a href="mailto:awite@mail.de">awite@mail.de</a></p>
+      <h2>2. Hosting on GitHub Pages</h2>
+      <p>brainly is hosted on GitHub Pages, a service of GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. When you open the pages, GitHub processes technically necessary data such as your IP address, date and time and the requested address to deliver the pages and protect them from abuse. The legal basis is my legitimate interest in secure hosting (Art. 6 (1) (f) GDPR). Data may be transferred to the USA. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a> for details.</p>
+      <h2>3. Storage in your browser</h2>
+      <p>brainly saves your progress only in your browser (localStorage): your Sudoku, Mudoku and Wodoku progress, your XP and your language and light or dark mode settings. This data never leaves your device and is not sent to me or anyone else. Storing it is necessary for the features you use (§ 25 (2) no. 2 TDDDG). You can delete it at any time by clearing the site data for ashwite.github.io in your browser.</p>
+      <h2>4. Progress code</h2>
+      <p>“Copy progress” turns this data into a text and puts it on your clipboard. “Load progress” lets you paste it on another device. The code is created and read only on your device. There are no accounts and no server that stores progress. You decide where you paste the code.</p>
+      <h2>5. No cookies, no tracking, no external content</h2>
+      <p>brainly sets no cookies, uses no analytics or advertising services and loads no content from other servers. The DM Sans font is served with the website itself.</p>
+      <h2>6. Contact by email</h2>
+      <p>If you email me, I process your address and message only to reply to you (Art. 6 (1) (f) GDPR) and delete them once they are no longer needed for that.</p>
+      <h2>7. Your rights</h2>
+      <p>You have the right to access, rectification, erasure, restriction of processing, data portability and objection (Art. 15 to 21 GDPR). You can also lodge a complaint with a data protection authority (Art. 77 GDPR), for example the State Commissioner for Data Protection and Freedom of Information of Baden-Württemberg.</p>
+      <p>Last updated: December 2026</p>
+    </div>
+  </main>
+</body>
+</html>
